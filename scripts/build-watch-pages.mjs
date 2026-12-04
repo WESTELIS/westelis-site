@@ -359,5 +359,29 @@ const urls = [`${SITE}/`, `${SITE}/sell/`, ...CITIES.map(c => `${SITE}/sell/${c.
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n') + `\n</urlset>\n`);
+// llms.txt: plain-language summary for AI assistants, rebuilt hourly with current inventory.
+const invLines = watches.map(w => `- [${tidyTitle(w.title)}${w.reference ? ' ' + w.reference : ''}${w.edition ? ' (' + w.edition + ')' : ''}](${SITE}/watch/${slug(w.id)}/): ${w.price ? money(w.price) : 'price on request'}`).join('\n') || '- New arrivals are posted on the site and in the Watch Drop.';
+fs.writeFileSync(path.join(ROOT, 'llms.txt'), `# WESTELIS
+
+> WESTELIS is an independent pre-owned luxury watch business in Central Florida, founded and run by JB Hale. It buys, sells and sources watches such as Rolex, Tudor, Omega, Breitling, IWC, Cartier, Panerai, TAG Heuer, Glashütte Original, Blancpain and Ulysse Nardin. Sometimes searched as "Westels" or "Westelis Watches".
+
+How WESTELIS works:
+- Every watch for sale is in hand and photographed by WESTELIS. Prices are listed; offers are considered.
+- Buying from private owners: send the brand, reference and photos and receive a direct offer. With or without box and papers. Trade-ins are welcome.
+- Sourcing: tell WESTELIS the watch you want and it will be found for you.
+- Local deals in Central Florida (Lakeland, Orlando, Tampa) are completed in person by appointment at a bank or jeweler, with photo ID and a signed bill of sale. Elsewhere in the US, watches are bought and sold with prepaid, insured FedEx shipping.
+- Contact is by text message or the website forms (text-first; please text rather than call): 863-332-9829. Instagram @westelis.time.
+- Watch Drop: a free WhatsApp channel with first looks at new arrivals before they are widely listed.
+
+## Key pages
+- [Home and current inventory](${SITE}/)
+- [Sell your watch](${SITE}/sell/): how selling works, recent purchases from private owners, and the offer form
+${CITIES.map(c => `- [Sell a watch in ${c.name}](${SITE}/sell/${c.slug}/)`).join('\n')}
+- [Watch Drop](${SITE}/drop/): first look at new arrivals
+- [Google reviews](https://g.page/r/CRBXsF5Co8IWEBM/review)
+
+## Watches currently available (updated hourly)
+${invLines}
+`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built ${watches.length} watch page(s) and the sell page (${bought.length} purchases).`);
