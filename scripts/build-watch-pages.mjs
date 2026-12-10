@@ -153,13 +153,35 @@ try{if(navigator.share){await navigator.share(d);return;}await navigator.clipboa
 }
 
 function notFound() {
+  // A watch added since the last build (the GitHub schedule can lag by hours) has no page yet.
+  // The 404 page then builds that watch's page in the browser from the live feed, using the
+  // same page() template as the built pages, so "View Details" never dead-ends.
+  const code = [
+    `const SITE=${JSON.stringify(SITE)},PHONE=${JSON.stringify(PHONE)},GA='',SMS_DESKTOP=${JSON.stringify(SMS_DESKTOP)};`,
+    `const esc=${esc.toString()},slug=${slug.toString()},money=${money.toString()},size=${size.toString()},cleanDesc=${cleanDesc.toString()};`,
+    brandOf.toString(), page.toString(), 'return {page,slug};'
+  ].join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">${GA}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Watch no longer available | WESTELIS</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="manifest" href="/site.webmanifest">
-<meta http-equiv="refresh" content="4;url=/#inventory">
-<script>(function(){var p=location.pathname.toLowerCase();var m=[[/^\/sell-?your-?watch|^\/sell-?to-?us/,'/sell/'],[/^\/portfolio|^\/shop|^\/inventory|^\/watches/,'/#inventory'],[/^\/experiences|^\/about|^\/contact/,'/']];for(var i=0;i<m.length;i++)if(m[i][0].test(p)){location.replace(m[i][1]);return;}})();</script>
 <style>body{margin:0;font:16px/1.7 Arial,sans-serif;color:#202527;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}
-h1{font:34px Georgia,serif;color:#755528;letter-spacing:4px}a{color:#755528}</style></head>
-<body><div><h1>WESTELIS</h1><p>That watch has sold or the page has moved.</p><p><a href="/#inventory">See available watches</a> · <a href="/drop/">Follow the Watch Drop</a></p></div></body></html>
+h1{font:34px Georgia,serif;color:#755528;letter-spacing:4px}a{color:#755528}#msg{visibility:hidden}</style></head>
+<body><div><h1>WESTELIS</h1><div id="msg"><p>That watch has sold or the page has moved.</p><p><a href="/#inventory">See available watches</a> · <a href="/drop/">Follow the Watch Drop</a></p></div></div>
+<script>
+(function(){
+  var p=location.pathname.toLowerCase();
+  var m=[[/^\\/sell-?your-?watch|^\\/sell-?to-?us/,'/sell/'],[/^\\/portfolio|^\\/shop|^\\/inventory|^\\/watches/,'/#inventory'],[/^\\/experiences|^\\/about|^\\/contact/,'/']];
+  for(var i=0;i<m.length;i++)if(m[i][0].test(p)){location.replace(m[i][1]);return;}
+  function gone(){document.getElementById('msg').style.visibility='visible';setTimeout(function(){location.replace('/#inventory');},4000);}
+  var w=p.match(/^\\/watch\\/([a-z0-9-]+)\\/?$/);
+  if(!w){gone();return;}
+  var T;try{T=new Function(${JSON.stringify(code).replace(/</g, '\\u003c')})();}catch(e){gone();return;}
+  fetch(${JSON.stringify(FEED_URL)}).then(function(r){return r.json();}).then(function(list){
+    var hit=(Array.isArray(list)?list:[]).filter(function(x){return x&&x.id&&T.slug(x.id)===w[1]&&String(x.status||'available').toLowerCase()==='available';})[0];
+    if(!hit){gone();return;}
+    var html=T.page(hit);document.open();document.write(html);document.close();
+  }).catch(gone);
+})();
+</script></body></html>
 `;
 }
 
