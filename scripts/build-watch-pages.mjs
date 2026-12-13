@@ -253,13 +253,13 @@ function sellPage(bought, city) {
   }).join('');
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">${GA}<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${city ? `Sell Your Watch in ${esc(city.name)}, FL | Rolex, Omega, Tudor, Panerai Buyer | WESTELIS` : 'Sell Your Watch in Central Florida | Rolex, Tudor, Omega, Breitling | WESTELIS'}</title>
-<meta name="description" content="Sell your luxury watch to WESTELIS, an independent watch buyer serving ${esc(city ? city.name + ' and Florida' : 'Central Florida')}. Rolex, Tudor, Omega, Breitling, IWC, Cartier, Panerai and more. Send photos, get an offer, sell locally or by insured FedEx.">
+<title>${city ? `Watch Buyer in ${esc(city.name)}, FL | Sell Your Rolex, Omega, Tudor, Panerai | WESTELIS` : 'Watch Buyer in Central Florida | Sell Your Rolex, Omega, Tudor, Breitling | WESTELIS'}</title>
+<meta name="description" content="Watch buyer in ${esc(city ? city.name + ', FL' : 'Central Florida')}. Sell your luxury watch to WESTELIS, an independent buyer. Rolex, Tudor, Omega, Breitling, IWC, Cartier, Panerai and more. Send photos, get an offer, sell locally or by insured FedEx.">
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#071d33">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="WESTELIS"><meta property="og:url" content="${url}">
-<meta property="og:title" content="Sell your watch${city ? ' in ' + esc(city.name) : ''} to WESTELIS"><meta property="og:description" content="Send a few photos and the reference. Get a straight offer from an independent Central Florida buyer.">
+<meta property="og:title" content="Watch buyer${city ? ' in ' + esc(city.name) : ' in Central Florida'} · Sell your watch to WESTELIS"><meta property="og:description" content="Send a few photos and the reference. Get a straight offer from an independent Central Florida buyer.">
 <meta property="og:image" content="${SITE}/assets/og-card.jpg"><meta name="twitter:card" content="summary_large_image">
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
 <style>
@@ -295,7 +295,7 @@ footer{border-top:1px solid var(--line);padding:26px 6%;font-size:14px;color:var
 <section class="hero"><div class="wrap">
 <p class="eyebrow">SELL YOUR WATCH${city ? ' · ' + esc(city.name.toUpperCase()) : ''}</p>
 <h1>${city ? `Sell your watch in ${esc(city.name)}.` : 'Sell your watch to WESTELIS.'}</h1>
-<p class="lead">${city ? `WESTELIS buys Rolex, Omega, Tudor, Panerai, Breitling and other luxury watches from owners in ${esc(city.areas)}.` : 'An independent watch buyer in Central Florida.'} Send the reference and a few photos, and JB will reply personally with an offer or any questions. No auctions, no listing fees, no waiting on buyers.</p>
+<p class="lead">${city ? `WESTELIS is an independent watch buyer for owners in ${esc(city.areas)}. We buy Rolex, Omega, Tudor, Panerai, Breitling, Cartier and other luxury watches.` : 'An independent watch buyer in Central Florida.'} Send the reference and a few photos, and JB will reply personally with an offer or any questions. No auctions, no listing fees, no waiting on buyers.</p>
 <div class="ctas"><a class="btn primary" href="${esc(sms)}" data-alt="#offer">Text photos to JB</a><a class="btn" href="#offer">Request an offer online</a></div>
 </div></section>
 
