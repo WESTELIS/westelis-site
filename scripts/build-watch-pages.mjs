@@ -244,6 +244,7 @@ function sellPage(bought, city) {
   ];
   const brands = ['Rolex', 'Tudor', 'Omega', 'Breitling', 'IWC', 'Cartier', 'Panerai', 'TAG Heuer', 'Glashütte Original', 'Ulysse Nardin'];
 
+  const n = bought.length;
   const cards = bought.map(b => {
     const title = tidyTitle(b.title);
     const img = b.photo
@@ -299,6 +300,11 @@ footer{border-top:1px solid var(--line);padding:26px 6%;font-size:14px;color:var
 <div class="ctas"><a class="btn primary" href="${esc(sms)}" data-alt="#offer">Text photos to JB</a><a class="btn" href="#offer">Request an offer online</a></div>
 </div></section>
 
+${cards ? `<section id="references" style="scroll-margin-top:20px;background:#fbfaf7;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+<p class="eyebrow">RECENT PURCHASES</p><h2>${n > 2 ? n + ' watches' : 'Watches'} purchased from people just like you.</h2>
+<p class="note" style="margin-top:-6px">Real watches bought from private owners and trade-ins. Yours could be next: <a href="#offer">get an offer</a>.</p>
+<div class="bought-grid">${cards}</div></div></section>` : ''}
+
 <section><div class="wrap">
 <p class="eyebrow">HOW IT WORKS</p><h2>Three steps.</h2>
 <div class="steps">
@@ -307,10 +313,7 @@ footer{border-top:1px solid var(--line);padding:26px 6%;font-size:14px;color:var
 <article><h3>3. Complete the sale</h3><p><strong>Local:</strong> meet at a bank or jeweler with photo ID and a signed bill of sale.<br><strong>Not local:</strong> you get a prepaid, insured FedEx label. Payment is sent once the watch arrives and passes inspection.</p></article>
 </div>${city ? `<p class="note" style="margin-top:22px"><strong>From ${esc(city.name)}:</strong> ${city.local ? 'in-person meetings are available by appointment, or use insured FedEx if you prefer.' : 'most sales are completed by prepaid, insured FedEx, start to finish without leaving home.'}</p>` : ''}</div></section>
 
-${cards ? `<section id="references" style="scroll-margin-top:20px;background:#fbfaf7;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
-<p class="eyebrow">RECENT PURCHASES</p><h2>Watches purchased from people just like you.</h2>
-<p class="note" style="margin-top:-6px">Real watches bought from private owners and trade-ins.</p>
-<div class="bought-grid">${cards}</div></div></section>` : ''}
+
 
 <section><div class="wrap">
 <p class="eyebrow">WHAT WE BUY</p><h2>Brands we buy.</h2>
@@ -369,7 +372,11 @@ for (const [p, to] of Object.entries(OLD)) {
   fs.mkdirSync(path.join(ROOT, p), { recursive: true });
   fs.writeFileSync(path.join(ROOT, p, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WESTELIS</title><link rel="canonical" href="${SITE}${to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${to}"><script>location.replace(${JSON.stringify(to)});</script></head><body><a href="${to}">Continue to WESTELIS</a></body></html>\n`);
 }
-const bought = await loadBought();
+const boughtRaw = await loadBought();
+// Ones with a photo first (newest first within each group), so the section leads with real pictures.
+const bought = [...boughtRaw.filter(b => b.photo), ...boughtRaw.filter(b => !b.photo)];
+// Snapshot for the homepage "recently bought" strip: public fields only (no price paid, no seller).
+fs.writeFileSync(path.join(ROOT, 'assets', 'bought.json'), JSON.stringify(bought.map(b => ({ title: tidyTitle(b.title), reference: b.reference || '', month: b.month || '', photo: b.photo || '' }))) + '\n');
 fs.mkdirSync(path.join(ROOT, 'sell'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'sell', 'index.html'), sellPage(bought));
 for (const c of CITIES) {
