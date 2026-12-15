@@ -196,6 +196,16 @@ function tidyTitle(t) {
   for (const [k, v] of Object.entries(BRAND_FIX)) if (s.toLowerCase().startsWith(k)) s = v + s.slice(k.length);
   return s;
 }
+// Shared by the build and by the pages' live refresh (embedded with toString), so both render the same.
+function orderBought(list) { list = Array.isArray(list) ? list.filter(b => b && !b.id && b.title) : []; return [...list.filter(b => b.photo), ...list.filter(b => !b.photo)]; }
+function boughtCard(b) {
+  const title = tidyTitle(b.title);
+  const img = b.photo
+    ? `<img src="${esc(size(b.photo, 600))}" alt="${esc(title + ' bought by WESTELIS')}" loading="lazy">`
+    : `<div class="ph"><img src="/assets/icon-512.png" alt="WESTELIS" loading="lazy"></div>`;
+  return `<figure class="bought">${img}<figcaption><strong>${esc(title)}</strong>${b.reference ? `<span>${esc(String(b.reference).toUpperCase())}</span>` : ''}${b.month ? `<em>Purchased ${esc(b.month)}</em>` : ''}</figcaption></figure>`;
+}
+const boughtHeading = n => `${n > 2 ? n + ' watches' : 'Watches'} purchased from people just like you.`;
 
 async function loadBought() {
   try {
@@ -245,13 +255,7 @@ function sellPage(bought, city) {
   const brands = ['Rolex', 'Tudor', 'Omega', 'Breitling', 'IWC', 'Cartier', 'Panerai', 'TAG Heuer', 'Glashütte Original', 'Ulysse Nardin'];
 
   const n = bought.length;
-  const cards = bought.map(b => {
-    const title = tidyTitle(b.title);
-    const img = b.photo
-      ? `<img src="${esc(size(b.photo, 600))}" alt="${esc(title + ' bought by WESTELIS')}" loading="lazy">`
-      : `<div class="ph"><img src="/assets/icon-512.png" alt="WESTELIS" loading="lazy"></div>`;
-    return `<figure class="bought">${img}<figcaption><strong>${esc(title)}</strong>${b.reference ? `<span>${esc(String(b.reference).toUpperCase())}</span>` : ''}${b.month ? `<em>Purchased ${esc(b.month)}</em>` : ''}</figcaption></figure>`;
-  }).join('');
+  const cards = bought.map(boughtCard).join('');
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">${GA}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${city ? `Watch Buyer in ${esc(city.name)}, FL | Sell Your Rolex, Omega, Tudor, Panerai | WESTELIS` : 'Watch Buyer in Central Florida | Sell Your Rolex, Omega, Tudor, Breitling | WESTELIS'}</title>
@@ -300,10 +304,10 @@ footer{border-top:1px solid var(--line);padding:26px 6%;font-size:14px;color:var
 <div class="ctas"><a class="btn primary" href="${esc(sms)}" data-alt="#offer">Text photos to JB</a><a class="btn" href="#offer">Request an offer online</a></div>
 </div></section>
 
-${cards ? `<section id="references" style="scroll-margin-top:20px;background:#fbfaf7;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
-<p class="eyebrow">RECENT PURCHASES</p><h2>${n > 2 ? n + ' watches' : 'Watches'} purchased from people just like you.</h2>
+<section id="references"${n ? '' : ' hidden'} style="scroll-margin-top:20px;background:#fbfaf7;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+<p class="eyebrow">RECENT PURCHASES</p><h2 id="bought-h">${esc(boughtHeading(n))}</h2>
 <p class="note" style="margin-top:-6px">Real watches bought from private owners and trade-ins. Yours could be next: <a href="#offer">get an offer</a>.</p>
-<div class="bought-grid">${cards}</div></div></section>` : ''}
+<div class="bought-grid" id="bought-grid">${cards}</div></div></section>
 
 <section><div class="wrap">
 <p class="eyebrow">HOW IT WORKS</p><h2>Three steps.</h2>
@@ -345,6 +349,16 @@ ${faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></d
 <footer><span>© ${new Date().getFullYear()} WESTELIS · Central Florida · By appointment</span><span><a href="/">Home</a> · <a href="/drop/">Watch Drop</a> · <a href="https://g.page/r/CRBXsF5Co8IWEBM/review" target="_blank" rel="noopener">Review us on Google</a> · <a href="sms:${PHONE}">Text 863.332.9829</a></span></footer>
 ${SMS_DESKTOP}
 <script>
+(function(){var B;try{B=new Function(${JSON.stringify([
+  'const esc=' + esc.toString() + ',size=' + size.toString() + ';',
+  'const BRAND_FIX=' + JSON.stringify(BRAND_FIX) + ';', tidyTitle.toString(), orderBought.toString(), boughtCard.toString(),
+  'const boughtHeading=' + boughtHeading.toString() + ';', 'return {orderBought,boughtCard,boughtHeading};'].join('\n')).replace(/</g, '\\u003c')})();}catch(e){return;}
+fetch(${JSON.stringify(FEED_URL)}+'?type=bought').then(function(r){return r.json();}).then(function(d){
+  var list=B.orderBought(d);if(!list.length)return;var html=list.map(B.boughtCard).join('');var g=document.getElementById('bought-grid');
+  if(!g||g.innerHTML===html)return;g.innerHTML=html;document.getElementById('bought-h').textContent=B.boughtHeading(list.length);document.getElementById('references').hidden=false;
+}).catch(function(){});})();
+</script>
+<script>
 document.getElementById('sell-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),st=document.getElementById('status');
 const d=Object.fromEntries(new FormData(f));if(d.website)return;d.kind='sell';b.disabled=true;st.textContent='Sending…';
 try{await fetch(${JSON.stringify(FEED_URL)},{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
@@ -374,7 +388,7 @@ for (const [p, to] of Object.entries(OLD)) {
 }
 const boughtRaw = await loadBought();
 // Ones with a photo first (newest first within each group), so the section leads with real pictures.
-const bought = [...boughtRaw.filter(b => b.photo), ...boughtRaw.filter(b => !b.photo)];
+const bought = orderBought(boughtRaw);
 // Snapshot for the homepage "recently bought" strip: public fields only (no price paid, no seller).
 fs.writeFileSync(path.join(ROOT, 'assets', 'bought.json'), JSON.stringify(bought.map(b => ({ title: tidyTitle(b.title), reference: b.reference || '', month: b.month || '', photo: b.photo || '' }))) + '\n');
 fs.mkdirSync(path.join(ROOT, 'sell'), { recursive: true });
