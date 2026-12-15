@@ -92,6 +92,7 @@ h2{font-size:clamp(34px,4.2vw,52px);line-height:1.1;color:var(--navy)}
 .auction-ends{display:block;font:400 13px/1.5 var(--sans);color:var(--muted);margin-top:6px;letter-spacing:0;text-transform:none}
 .card-body .btn{margin-top:auto;width:100%}
 .empty-state{grid-column:1/-1;text-align:center;padding:60px 20px;border:1px solid var(--line);background:#fff}
+.empty-title{font:500 32px/1.2 var(--serif);color:var(--navy);margin:0}.empty-copy{color:var(--muted);max-width:520px;margin:16px auto 28px}.empty-ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .inv-note{margin-top:46px;text-align:center;color:var(--muted);font-size:15px}.inv-note a{color:var(--navy)}
 
 /* Difference */
@@ -357,7 +358,12 @@ const avail=d=>(Array.isArray(d)?d:[]).filter(w=>(w.status||'available').toLower
 function renderWatches(list){
   const sig=JSON.stringify(list);if(sig===_invSig)return;_invSig=sig;
   const grid=document.getElementById('watch-list');grid.replaceChildren();
-  if(!list.length){const e=el('div',undefined,'empty-state');e.append(el('p','New arrivals are on the way. Join the Watch Drop for a first look, or tell us what you’re looking for.'));grid.append(e);}
+  if(!list.length){const e=el('div',undefined,'empty-state');
+    e.append(el('p','Between arrivals','eyebrow'),el('h3','Our last piece just found a new home.','empty-title'),
+      el('p','New watches usually go to the Watch Drop first, before they are listed anywhere. Join for a first look, tell us what you are hunting for, or sell us yours.','empty-copy'));
+    const row=el('div',undefined,'empty-ctas');
+    [['Join the Watch Drop','/drop/','btn btn-gold'],['Find My Watch','#contact','btn btn-line'],['Sell Your Watch','/sell/','btn btn-line']].forEach(([t,h,c])=>{const a=el('a',t,c);a.href=h;if(h==='#contact')a.addEventListener('click',()=>{const f=document.getElementById('quote-form');if(f)f.elements.kind.value='source';});if(h==='/drop/'){a.target='_blank';a.rel='noopener';}row.append(a);});
+    e.append(row);grid.append(e);}
   else{
     for(const w of list){
       const url='/watch/'+slug(w.id)+'/';const [brand,model]=splitTitle(w.title);
