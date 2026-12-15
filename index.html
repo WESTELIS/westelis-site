@@ -433,7 +433,7 @@ function renderRecent(all){all=(Array.isArray(all)?all:[]).filter(b=>b&&!b.id&&b
   const g=document.getElementById('recent-list');g.replaceChildren();if(!list.length){document.getElementById('recently-bought').hidden=true;return;}
   list.forEach(b=>{const title=tidy(b.title);const f=el('figure',undefined,'recent-card');const i=el('img');i.src=b.photo.replace(/=w\d+$/,'=w600');i.alt=title+' bought by WESTELIS';i.loading='lazy';
   const c=el('figcaption');c.append(el('strong',title));if(b.reference)c.append(el('span',String(b.reference).toUpperCase()));if(b.month)c.append(el('em','Purchased '+b.month));f.append(i,c);g.append(f);});
-  document.getElementById('recent-all').textContent=all.length>2?'See all '+all.length+' purchases':'See all purchases';document.getElementById('recently-bought').hidden=false;}
+  const others=all.length-list.length;document.getElementById('recent-all').textContent=others>1?'See '+others+' other purchases':(others===1?'See 1 other purchase':'See all purchases');document.getElementById('recently-bought').hidden=false;}
 async function loadRecent(){
   try{const r=await fetch('/assets/bought.json',{cache:'no-cache'});if(r.ok)renderRecent(await r.json());}catch(e){}
   try{const r=await fetch(FEED+'?type=bought');const d=await r.json();const all=(Array.isArray(d)?d:[]).filter(b=>b&&!b.id&&b.title);if(all.length)renderRecent([...all.filter(b=>b.photo),...all.filter(b=>!b.photo)]);}catch(e){}
